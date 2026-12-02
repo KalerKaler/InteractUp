@@ -1,0 +1,14 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+kinetic-test.png
+playwright-report/
+test-results/
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+.superpowers/
+.worktrees/
+worktrees/

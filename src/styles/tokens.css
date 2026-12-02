@@ -1,0 +1,115 @@
+@theme {
+  /* Editorial Neutrals — Warm, not pure */
+  --color-editorial-bg: #0A0A09;
+  --color-editorial-bg-light: #FAF9F6;
+  --color-editorial-surface: #121211;
+  --color-editorial-surface-light: #FFFFFF;
+  --color-editorial-fg: #F5F4F0;
+  --color-editorial-fg-light: #1A1A18;
+  --color-editorial-muted: #73736E;
+  --color-editorial-line: #2A2A28;
+  --color-editorial-line-light: #E8E6E0;
+
+  /* Brand Accents */
+  --color-accent-coral: #F97316;
+  --color-accent-coral-strong: #EA580C;
+  --color-accent-amber: #F59E0B;
+  --color-accent-gold: #FBBF24;
+  --color-accent-yellow: #FDE047;
+  --color-accent-sage: #84CC16;
+  --color-accent-sky: #06B6D4;
+  --color-accent-rose: #F43F5E;
+  --color-whatsapp: #25D366;
+
+  /* Semantic Glows */
+  --glow-coral: rgba(249, 115, 22, 0.4);
+  --glow-coral-strong: rgba(234, 88, 12, 0.5);
+  --glow-amber: rgba(245, 158, 11, 0.35);
+  --glow-gold: rgba(251, 191, 36, 0.3);
+  --glow-sage: rgba(132, 204, 22, 0.35);
+  --glow-sky: rgba(6, 182, 212, 0.35);
+  --glow-rose: rgba(244, 63, 94, 0.35);
+  --glow-whatsapp: rgba(37, 211, 102, 0.5);
+
+  /* Typography Scale */
+  --text-display-hero: clamp(3.5rem, 10vw, 8rem);
+  --text-display-section: clamp(2.5rem, 6vw, 4.5rem);
+  --text-display-sub: clamp(1.75rem, 4vw, 3rem);
+  --text-body-lg: clamp(1.125rem, 2vw, 1.375rem);
+  --text-body: 1rem;
+  --text-caption: 0.875rem;
+  --text-micro: 0.75rem;
+
+  /* Font Families */
+  --font-display: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --font-body: ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, monospace;
+
+  /* Font Weights */
+  --font-regular: 400;
+  --font-medium: 500;
+  --font-semibold: 600;
+  --font-bold: 700;
+
+  /* Space Scale */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  --space-2xl: 3rem;
+  --space-3xl: 4rem;
+  --space-4xl: 6rem;
+  --space-5xl: 8rem;
+
+  /* Container Widths */
+  --container-narrow: 720px;
+  --container-standard: 1000px;
+  --container-wide: 1200px;
+  --container-full: 100%;
+
+  /* Border Radius */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.5rem;
+  --radius-full: 9999px;
+
+  /* Motion Durations */
+  --motion-instant: 120ms;
+  --motion-quick: 200ms;
+  --motion-base: 350ms;
+  --motion-slow: 500ms;
+  --motion-cinematic: 800ms;
+
+  /* Easings */
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-expressive: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-instant: 0ms;
+    --motion-quick: 0ms;
+    --motion-base: 0ms;
+    --motion-slow: 0ms;
+    --motion-cinematic: 0ms;
+  }
+}
+
+/* Shorthand variables for hero colors (backward compat) */
+:root {
+  --hero-primary: var(--color-accent-coral);
+  --hero-strong: var(--color-accent-coral-strong);
+  --hero-amber: var(--color-accent-amber);
+  --hero-gold: var(--color-accent-gold);
+  --hero-yellow: var(--color-accent-yellow);
+  --hero-glow: var(--glow-coral);
+  --glow-hero: var(--glow-coral);
+  --glow-hero-strong: var(--glow-coral-strong);
+  --glow-amber: var(--glow-amber);
+  --glow-gold: var(--glow-gold);
+}

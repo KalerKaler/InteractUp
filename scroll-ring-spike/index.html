@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0a0a09" />
+    <meta name="description" content="An isolated prototype of a scroll-pinned, growing and rotating Launch Pad ring." />
+    <title>Scroll Ring Study</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css?v=2" />
+    <script src="./main.js?v=2" defer></script>
+  </head>
+  <body>
+    <main>
+      <section class="opening" id="top" aria-labelledby="opening-title">
+        <div class="opening-topline">
+          <a class="wordmark" href="#top">Interact<span>Up</span></a>
+          <p>Motion study <span aria-hidden="true">/</span> Launch Pad</p>
+        </div>
+
+        <div class="opening-copy">
+          <p class="eyebrow">A scroll-controlled sequence</p>
+          <h1 id="opening-title">Let the journey<br />take <span>its time.</span></h1>
+          <p class="opening-description">
+            Scroll into the Launch Pad story. The page keeps moving at your pace;
+            the ring grows, turns, settles, and returns to the flow.
+          </p>
+          <a class="text-link" href="#launch-sequence">Enter the sequence <span aria-hidden="true">↓</span></a>
+        </div>
+
+        <div class="opening-index" aria-hidden="true">
+          <span>Idea</span>
+          <i></i>
+          <span>Momentum</span>
+          <i></i>
+          <span>Something real</span>
+        </div>
+      </section>
+
+      <section class="scroll-story" id="launch-sequence" aria-label="Launch Pad scroll sequence">
+        <div class="stage" id="stage">
+          <div class="stage-inner">
+            <div class="stage-copy">
+              <p class="eyebrow">Launch Pad <span aria-hidden="true">/</span> eight-week build</p>
+              <h2 id="stage-title">Ideas earn<br />their momentum.</h2>
+              <p class="stage-description">
+                Move from a real problem to a first working product. Each turn of
+                the ring marks a step forward.
+              </p>
+              <ol class="phase-list" aria-label="Launch Pad phases">
+                <li><span>01</span><span>Ideate</span><span>Weeks 1–2</span></li>
+                <li><span>02</span><span>Build</span><span>Weeks 3–4</span></li>
+                <li><span>03</span><span>Launch</span><span>Weeks 5–6</span></li>
+                <li><span>04</span><span>Scale</span><span>Weeks 7–8</span></li>
+              </ol>
+            </div>
+
+            <div class="stage-visual" aria-label="Four progress rings representing the Launch Pad journey">
+              <div class="orbit-composition">
+                <svg class="orbit-svg" viewBox="0 0 600 600" role="img" aria-labelledby="ring-title ring-description">
+                  <title id="ring-title">Launch Pad progress rings</title>
+                  <desc id="ring-description">Four colored arcs orbit a central eight-week label. The arcs grow and rotate as the page scrolls.</desc>
+                  <circle class="orbit-track" cx="300" cy="300" r="250" />
+                  <circle class="orbit-track" cx="300" cy="300" r="205" />
+                  <circle class="orbit-track" cx="300" cy="300" r="160" />
+                  <circle class="orbit-track" cx="300" cy="300" r="115" />
+                  <g id="orbit-rings">
+                    <circle class="orbit-arc orbit-coral" cx="300" cy="300" r="250" stroke-dasharray="880 691" />
+                    <circle class="orbit-arc orbit-amber" cx="300" cy="300" r="205" stroke-dasharray="720 568" />
+                    <circle class="orbit-arc orbit-sage" cx="300" cy="300" r="160" stroke-dasharray="595 411" />
+                    <circle class="orbit-arc orbit-sky" cx="300" cy="300" r="115" stroke-dasharray="465 258" />
+                    <circle class="orbit-node node-coral" cx="300" cy="50" r="7" />
+                    <circle class="orbit-node node-amber" cx="505" cy="300" r="6" />
+                    <circle class="orbit-node node-sage" cx="300" cy="460" r="6" />
+                    <circle class="orbit-node node-sky" cx="185" cy="300" r="5" />
+                  </g>
+                  <circle class="orbit-core" cx="300" cy="300" r="68" />
+                </svg>
+                <div class="orbit-center" aria-hidden="true">
+                  <span>Launch Pad</span>
+                  <strong>8</strong>
+                  <span>weeks</span>
+                </div>
+                <p class="orbit-label orbit-label-north" aria-hidden="true">Find the problem</p>
+                <p class="orbit-label orbit-label-east" aria-hidden="true">Build the first version</p>
+                <p class="orbit-label orbit-label-south" aria-hidden="true">Meet real users</p>
+                <p class="orbit-label orbit-label-west" aria-hidden="true">Grow with feedback</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="stage-status">
+            <p id="stage-state">Scroll until the scene reaches you</p>
+            <div class="progress-cluster">
+              <div class="progress-rail" id="progress-rail" role="progressbar" aria-label="Scroll sequence progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <span id="progress-fill"></span>
+              </div>
+              <span id="progress-value">0%</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="closing" aria-labelledby="closing-title">
+        <div class="closing-copy">
+          <p class="eyebrow">Back in the flow</p>
+          <h2 id="closing-title">The page never<br />took the wheel.</h2>
+          <p>That was your scroll all the way through: no locked body, no forced jump, and the same scene plays backward when you scroll up.</p>
+          <a class="text-link" href="#top">Return to the beginning <span aria-hidden="true">↑</span></a>
+        </div>
+        <div class="closing-mark" aria-hidden="true">
+          <span>scroll</span>
+          <i></i>
+          <span>continues</span>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
