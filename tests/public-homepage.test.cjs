@@ -8,8 +8,8 @@ const homepage = fs.readFileSync(
   'utf8'
 );
 
-test('public homepage presents the community, programs, and direct join paths', () => {
-  for (const section of ['hero', 'programs', 'stories', 'join']) {
+test('public homepage presents the community and direct join paths', () => {
+  for (const section of ['hero', 'stories', 'join']) {
     assert.match(homepage, new RegExp(`id=["']${section}["']`), `missing ${section} section`);
   }
   assert.match(homepage, /chat\.whatsapp\.com\//, 'missing WhatsApp join link');

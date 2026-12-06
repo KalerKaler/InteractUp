@@ -22,7 +22,9 @@
 .iu-home img { display: block; max-width: 100%; }
 .iu-home button { font: inherit; }
 .iu-home :focus-visible { outline: 3px solid #9e1982; outline-offset: 4px; }
-.iu-home h1, .iu-home h2, .iu-home h3, .iu-home p { margin: 0; }
+.iu-home h1, .iu-home h2, .iu-home h3 { font-family: 'Archivo', Arial, sans-serif; }
+.iu-home p { margin: 0; }
+.iu-home h1, .iu-home h2, .iu-home h3 { margin: 0; }
 .iu-home h1, .iu-home h2, .iu-home h3 { text-wrap: balance; }
 .iu-home em { font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; }
 .iu-kicker { font-size: .72rem; font-weight: 700; line-height: 1.3; letter-spacing: .13em; text-transform: uppercase; }
@@ -128,6 +130,16 @@
 .iu-drift-track-second .iu-snapshot-1 { grid-column: 3 / 5; grid-row: 4 / 6; }.iu-drift-track-second .iu-snapshot-2 { grid-column: 7 / 9; grid-row: 1 / 3; }.iu-drift-track-second .iu-snapshot-3 { grid-column: 11 / 13; grid-row: 4 / 6; }.iu-drift-track-second .iu-snapshot-4 { grid-column: 6 / 8; grid-row: 6 / 8; }
 .iu-gallery-footer { padding: 1rem var(--gutter); display: flex; justify-content: space-between; align-items: center; gap: 1rem; border-bottom: 1px solid var(--rule); font-size: .76rem; }
 .iu-gallery-footer span { color: var(--muted); }.iu-gallery-footer a { font-weight: 700; }.iu-gallery-footer b { margin-left: .7rem; }
+
+.iu-carousel { height: 150vh; background: var(--paper-deep); overflow: hidden; display: grid; place-content: center; }
+.iu-carousel-inner { width: 100%; max-width: 1400px; padding: 0 var(--gutter); }
+.iu-carousel-head { max-width: 480px; margin: 0 auto 3rem; text-align: center; }
+.iu-carousel-head .iu-kicker { margin-bottom: 1.5rem; color: #7e2870; }
+.iu-carousel-head h2 { font-size: clamp(3.2rem, 7.4vw, 7.8rem); line-height: .87; letter-spacing: -.085em; font-weight: 750; }
+.iu-carousel-track { display: flex; gap: 24px; will-change: transform; }
+.iu-carousel-slide { flex: 0 0 280px; position: relative; overflow: hidden; border-radius: 16px; background: var(--paper); }
+.iu-carousel-slide img { width: 100%; height: 280px; object-fit: cover; transition: transform .5s ease; }
+.iu-carousel-slide:hover img { transform: scale(1.05); }
 
 .iu-university { padding: clamp(5rem, 10vw, 10rem) var(--gutter); display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: clamp(3rem, 8vw, 8rem); }
 .iu-university-art { height: clamp(360px, 48vw, 600px); position: relative; }
@@ -236,4 +248,5 @@
   .iu-home *, .iu-home *::before, .iu-home *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
   .iu-ring { transform: none !important; }
   .iu-drift-track { transform: none !important; }
+  .iu-carousel-track { transform: none !important; }
 }

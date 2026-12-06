@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useIntersectionObserver } from '@/hooks/useIntersectionObserver';
 import './public-home.css';
 
 const COMMUNITY = 'https://chat.whatsapp.com/DP8whg5bU2RAB50nalQCEU?mode=ac_t';
@@ -13,14 +14,6 @@ const PHOTOS = [
   'photo-1517841905240-472988babdf9', 'photo-1529156069898-49953e39b3ac',
 ];
 
-const programs = [
-  { number: '01', name: 'Speak Booth', type: 'Find your voice', copy: 'Short, fearless speaking reps that help you think on your feet and feel at home in a room.', href: '/speak-booth', tone: 'pink' },
-  { number: '02', name: 'Grow Garden', type: 'Learn together', copy: 'Small peer circles for honest feedback, shared skills and the kind of support that sticks.', href: '/grow-garden', tone: 'green' },
-  { number: '03', name: 'Streak Arena', type: 'Show up again', copy: 'Friendly challenges turn practice into momentum. Progress is yours to keep, even after a pause.', href: '/streak-arena', tone: 'yellow' },
-  { number: '04', name: 'Launch Pad', type: 'Make it real', copy: 'Bring an early idea to a builder circle, find the missing skill and take the next useful step.', href: '/launch-pad', tone: 'blue' },
-  { number: '05', name: 'Community Center', type: 'Meet your people', copy: 'Workshops, meetups and open conversations for students building beyond the classroom.', href: '/community-center', tone: 'orange' },
-];
-
 const snapshots = [
   { title: 'Speak with more ease', label: 'FLUENCY CIRCLE', photo: PHOTOS[1] },
   { title: 'Make room for ideas', label: 'BUILDER SESSION', photo: PHOTOS[5] },
@@ -28,6 +21,31 @@ const snapshots = [
   { title: 'Try. Share. Grow.', label: 'WEEKEND WORKSHOP', photo: PHOTOS[8] },
   { title: 'Build confidence out loud', label: 'SPEAK BOOTH', photo: PHOTOS[2] },
   { title: 'Your next chapter starts here', label: 'INTERACTUP', photo: PHOTOS[4] },
+];
+
+const carouselImages = [
+  { src: PHOTOS[0], alt: 'Students collaborating around a table' },
+  { src: PHOTOS[3], alt: 'Workshop participants sharing ideas' },
+  { src: PHOTOS[6], alt: 'Group discussion in a cafe' },
+  { src: PHOTOS[9], alt: 'University immersion session' },
+  { src: PHOTOS[10], alt: 'Late night brainstorming' },
+  { src: PHOTOS[11], alt: 'Community meetup in progress' },
+  { src: PHOTOS[1], alt: 'Fluency circle practice' },
+  { src: PHOTOS[5], alt: 'Builder session collaboration' },
+  { src: PHOTOS[7], alt: 'Community meetup' },
+  { src: PHOTOS[8], alt: 'Weekend workshop activity' },
+  { src: PHOTOS[2], alt: 'Speak booth session' },
+  { src: PHOTOS[4], alt: 'InteractUp community gathering' },
+  { src: 'photo-1507925921958-8a62f3d1a50d', alt: 'Students studying together in library' },
+  { src: 'photo-1517048676732-d65bc937f952', alt: 'Team huddle around laptop' },
+  { src: 'photo-1519389950473-47ba0277781c', alt: 'Outdoor campus conversation' },
+  { src: 'photo-1524178232363-1fb2b075b655', alt: 'Hackathon team working late' },
+  { src: 'photo-1531482615713-2afd69097998', alt: 'Peer feedback on project' },
+  { src: 'photo-1542744173-8e7e53415bb0', alt: 'Student presenting to group' },
+  { src: 'photo-1552664730-d307ca884978', alt: 'Coffee chat between classes' },
+  { src: 'photo-1573164713714-d95e436ab8d6', alt: 'Collaborative coding session' },
+  { src: 'photo-1581091226825-a6a2a5aee158', alt: 'Workshop breakout discussion' },
+  { src: 'photo-1581833971358-2c8b550f87b3', alt: 'Study group in common area' },
 ];
 
 function PhotoRing() {
@@ -74,6 +92,78 @@ function PhotoRing() {
           <div className="iu-ring-center"><span>5,000+</span><small>builders<br />and counting</small></div>
         </div>
       </div>
+    </section>
+  );
+}
+
+function HorizontalScrollSlideshow() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const innerRef = useRef<HTMLDivElement>(null);
+  const [progress, setProgress] = useState(0);
+  const [isVisible, setIsVisible] = useState(false);
+  const [elementRef, intersecting] = useIntersectionObserver({
+    rootMargin: '0px 0px -10% 0px',
+    threshold: 0.1,
+  });
+
+  useEffect(() => {
+    if (intersecting && !isVisible) setIsVisible(true);
+  }, [intersecting, isVisible]);
+
+  useEffect(() => {
+    const inner = innerRef.current;
+    if (!inner) return;
+    let frame = 0;
+    const update = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const rect = inner.getBoundingClientRect();
+        const span = inner.offsetHeight + window.innerHeight;
+        setProgress(Math.min(1, Math.max(0, (window.innerHeight - rect.top) / span)));
+      });
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
+  }, []);
+
+  const combinedRef = (el: HTMLElement | null) => {
+    sectionRef.current = el;
+    if (el) elementRef(el);
+  };
+
+  const innerCombinedRef = (el: HTMLDivElement | null) => {
+    innerRef.current = el;
+  };
+
+  const totalImages = carouselImages.length;
+  const imageWidth = 280;
+  const gap = 24;
+  const trackWidth = totalImages * (imageWidth + gap);
+  const maxTranslate = Math.max(0, trackWidth - window.innerWidth);
+  const translateX = -progress * maxTranslate * 0.1;
+
+  return (
+    <section className="iu-carousel" ref={combinedRef} aria-label="Community moments" aria-roledescription="carousel">
+      <div className="iu-carousel-inner" ref={innerCombinedRef}>
+        <div className="iu-carousel-head">
+          <p className="iu-kicker">In motion</p>
+          <h2>Moments that<br /><em>keep moving.</em></h2>
+        </div>
+        <div className="iu-carousel-track" ref={trackRef} style={{ transform: `translate3d(${translateX}px, 0, 0)` }} role="list" aria-label="Community photos">
+        {carouselImages.map((img, index) => (
+          <figure key={img.src + index} className="iu-carousel-slide" role="listitem">
+            <img src={`https://images.unsplash.com/${img.src}?auto=format&fit=crop&w=560&q=82`} alt={img.alt} loading="lazy" width="280" height="280" />
+          </figure>
+        ))}
+      </div>
+    </div>
     </section>
   );
 }
@@ -129,7 +219,7 @@ export default function LandingPage() {
       <a className="iu-wordmark" href="#top" aria-label="InteractUp home">interact<span>up</span><i>.</i></a>
       <button className="iu-menu-toggle" type="button" aria-expanded={menuOpen} aria-label="Toggle navigation" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? 'Close' : 'Menu'}</button>
       <nav className={menuOpen ? 'iu-nav is-open' : 'iu-nav'} aria-label="Main navigation">
-        <a href="#programs" onClick={() => setMenuOpen(false)}>What we do</a><a href="#stories" onClick={() => setMenuOpen(false)}>The community</a><a href="#about" onClick={() => setMenuOpen(false)}>Our promise</a>
+        <a href="#stories" onClick={() => setMenuOpen(false)}>The community</a><a href="#about" onClick={() => setMenuOpen(false)}>Our promise</a>
         <a className="iu-nav-cta" href={COMMUNITY} target="_blank" rel="noreferrer">Join the circle <span>↗</span></a>
       </nav>
     </header>
@@ -139,7 +229,7 @@ export default function LandingPage() {
         <div className="iu-hero-top"><span>For people finding their voice</span><span>India · Open to all</span></div>
         <div className="iu-hero-main">
           <div className="iu-hero-copy"><p className="iu-kicker">A student-led community</p><h1>You don't have<br />to have it <em>figured out.</em></h1><p className="iu-hero-deck">Just bring your curiosity. We'll bring the people, practice and room to grow into whatever comes next.</p>
-            <div className="iu-hero-actions"><a className="iu-button iu-button-dark" href={COMMUNITY} target="_blank" rel="noreferrer">Find your circle <span>↗</span></a><a className="iu-text-link" href="#programs">See what we do <span>↓</span></a></div>
+            <div className="iu-hero-actions"><a className="iu-button iu-button-dark" href={COMMUNITY} target="_blank" rel="noreferrer">Find your circle <span>↗</span></a></div>
           </div>
           <div className="iu-hero-art" aria-label="A collage of young people building community">
             <div className="iu-hero-photo iu-photo-main"><img src={`https://images.unsplash.com/${PHOTOS[0]}?auto=format&fit=crop&w=960&q=88`} alt="Students laughing together around a table" /></div>
@@ -148,7 +238,7 @@ export default function LandingPage() {
             <div className="iu-caption">No perfect pitch required.</div>
           </div>
         </div>
-        <div className="iu-hero-bottom"><span>14+ ways to get involved</span><span>Completely free to join</span><a href="#programs">Scroll to explore ↓</a></div>
+        <div className="iu-hero-bottom"><span>Completely free to join</span></div>
       </section>
 
       <section className="iu-intro" id="about">
@@ -159,11 +249,7 @@ export default function LandingPage() {
 
       <PhotoRing />
 
-      <section className="iu-programs" id="programs">
-        <div className="iu-programs-head"><div><p className="iu-kicker">Pick a place to begin</p><h2>Many ways to<br /><em>find your stride.</em></h2></div><p>Start with what interests you. Move between initiatives as your goals change. There's no single right way in.</p></div>
-        <div className="iu-program-list">{programs.map((program) => <a className={`iu-program-row tone-${program.tone}`} href={program.href} key={program.name}><span className="iu-program-number">{program.number}</span><div className="iu-program-title"><small>{program.type}</small><h3>{program.name}</h3></div><p>{program.copy}</p><span className="iu-program-arrow" aria-hidden="true">↗</span></a>)}</div>
-        <div className="iu-program-note"><span>Not sure where to start?</span><a href={COMMUNITY} target="_blank" rel="noreferrer">Tell us what you're curious about ↗</a></div>
-      </section>
+      <HorizontalScrollSlideshow />
 
       <ImageDrift />
 
