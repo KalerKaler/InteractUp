@@ -1,7 +1,10 @@
-import { useEffect, useRef, useState, useCallback } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import type { ImpactStory } from '@/data/impactStories';
-import { usePhotoRing, useOrbitAnimation } from './usePhotoRing';
+import { getPhotoRingMotion } from './scrollWheelMotion';
+import type { PhotoRingMotion } from './scrollWheelMotion';
+import { getPhotoRingPositions } from './photoRingGeometry';
+import { useOrbitAnimation } from './usePhotoRing';
 
 interface PhotoRingCanvasProps {
   items: ImpactStory[];
@@ -9,8 +12,17 @@ interface PhotoRingCanvasProps {
   orbitDuration?: number;
   entryDuration?: number;
   entryProgress?: number;
+  progress?: number;
   className?: string;
   ariaLabel?: string;
+}
+
+interface PhotoRingDrawState {
+  items: ImpactStory[];
+  radiusFraction: number;
+  motion: PhotoRingMotion | null;
+  scrollPositions: ReturnType<typeof getPhotoRingPositions>;
+  orbitAngles: number[];
 }
 
 export function PhotoRingCanvas({
@@ -19,6 +31,7 @@ export function PhotoRingCanvas({
   orbitDuration = 30000,
   entryDuration = 1500,
   entryProgress = 0,
+  progress,
   className = '',
   ariaLabel = 'Photo ring animation',
 }: PhotoRingCanvasProps) {
@@ -29,138 +42,145 @@ export function PhotoRingCanvas({
   const startTimeRef = useRef(Date.now());
   const reducedMotion = useReducedMotion();
 
-  // Compute positions using entryProgress from parent
-  const positions = usePhotoRing(items, radiusFraction, entryProgress);
   const orbitAngles = useOrbitAnimation(items.length, orbitDuration, startTimeRef.current);
+  const motion = progress === undefined ? null : getPhotoRingMotion(progress);
+  const scrollPositions = motion
+    ? getPhotoRingPositions(items.length, radiusFraction, motion.growthProgress)
+    : [];
+  const drawStateRef = useRef<PhotoRingDrawState>({
+    items,
+    radiusFraction,
+    motion,
+    scrollPositions,
+    orbitAngles,
+  });
+  drawStateRef.current = { items, radiusFraction, motion, scrollPositions, orbitAngles };
 
-  // Preload images
   useEffect(() => {
-    const loadImage = (item: ImpactStory): Promise<void> => {
-      return new Promise((resolve) => {
-        const img = new Image();
-        img.crossOrigin = 'anonymous';
-        img.src = item.imageUrl;
-        img.onload = () => {
-          imagesRef.current.set(item.id, img);
-          setImagesLoaded((prev) => new Set(prev).add(item.id));
+    const loadImage = (item: ImpactStory): Promise<void> => new Promise((resolve) => {
+      const image = new Image();
+      image.crossOrigin = 'anonymous';
+      image.src = item.imageUrl;
+      image.onload = () => {
+        imagesRef.current.set(item.id, image);
+        setImagesLoaded((previous) => new Set(previous).add(item.id));
+        resolve();
+      };
+      image.onerror = () => {
+        const fallbackCanvas = document.createElement('canvas');
+        fallbackCanvas.width = 400;
+        fallbackCanvas.height = 400;
+        const context = fallbackCanvas.getContext('2d');
+        if (!context) {
+          resolve();
+          return;
+        }
+        context.fillStyle = '#2A2A28';
+        context.fillRect(0, 0, 400, 400);
+        context.fillStyle = '#73736E';
+        context.font = '24px Space Grotesk, sans-serif';
+        context.textAlign = 'center';
+        context.fillText(item.name.split(' ')[0], 200, 190);
+        context.fillText(item.name.split(' ')[1] || '', 200, 220);
+
+        const fallbackImage = new Image();
+        fallbackImage.src = fallbackCanvas.toDataURL();
+        fallbackImage.onload = () => {
+          imagesRef.current.set(item.id, fallbackImage);
+          setImagesLoaded((previous) => new Set(previous).add(item.id));
           resolve();
         };
-        img.onerror = () => {
-          // Create fallback SVG
-          const canvas = document.createElement('canvas');
-          canvas.width = 400;
-          canvas.height = 400;
-          const ctx = canvas.getContext('2d')!;
-          ctx.fillStyle = '#2A2A28';
-          ctx.fillRect(0, 0, 400, 400);
-          ctx.fillStyle = '#73736E';
-          ctx.font = '24px Space Grotesk, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText(item.name.split(' ')[0], 200, 190);
-          ctx.fillText(item.name.split(' ')[1] || '', 200, 220);
-          const fallbackImg = new Image();
-          fallbackImg.src = canvas.toDataURL();
-          fallbackImg.onload = () => {
-            imagesRef.current.set(item.id, fallbackImg);
-            setImagesLoaded((prev) => new Set(prev).add(item.id));
-            resolve();
-          };
-        };
-      });
-    };
+        fallbackImage.onerror = () => resolve();
+      };
+    });
 
-    items.forEach(loadImage);
+    items.forEach((item) => { void loadImage(item); });
   }, [items]);
-
-  // Continuous orbit animation
-  useEffect(() => {
-    if (reducedMotion) return;
-
-    const animate = () => {
-      animationRef.current = requestAnimationFrame(animate);
-      draw();
-    };
-    animate();
-    return () => {
-      if (animationRef.current) {
-        cancelAnimationFrame(animationRef.current);
-      }
-    };
-  }, [reducedMotion, orbitAngles, positions, imagesLoaded]);
 
   const draw = useCallback(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    const context = canvas.getContext('2d');
+    if (!context) return;
 
+    const cssWidth = canvas.clientWidth;
+    const cssHeight = canvas.clientHeight;
+    if (cssWidth <= 0 || cssHeight <= 0) return;
+
+    const { items: currentItems, radiusFraction: currentRadius, motion: currentMotion, scrollPositions: currentScrollPositions, orbitAngles: currentOrbitAngles } = drawStateRef.current;
     const dpr = window.devicePixelRatio || 1;
-    const width = canvas.width = canvas.offsetWidth * dpr;
-    const height = canvas.height = canvas.offsetHeight * dpr;
-    ctx.scale(dpr, dpr);
+    const pixelWidth = Math.round(cssWidth * dpr);
+    const pixelHeight = Math.round(cssHeight * dpr);
+    if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
+    if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
+    context.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const cssWidth = canvas.offsetWidth;
-    const cssHeight = canvas.offsetHeight;
     const centerX = cssWidth / 2;
     const centerY = cssHeight / 2;
-    const ringRadius = Math.min(cssWidth, cssHeight) * radiusFraction;
+    const minDimension = Math.min(cssWidth, cssHeight);
+    const ringRadius = minDimension * currentRadius * (currentMotion?.growthProgress ?? 1);
 
-    // Clear
-    ctx.clearRect(0, 0, cssWidth, cssHeight);
+    context.clearRect(0, 0, cssWidth, cssHeight);
 
-    // Draw subtle background ring
-    ctx.beginPath();
-    ctx.arc(centerX, centerY, ringRadius, 0, Math.PI * 2);
-    ctx.strokeStyle = 'rgba(249, 115, 22, 0.1)';
-    ctx.lineWidth = 1;
-    ctx.stroke();
+    if (ringRadius > 0) {
+      context.beginPath();
+      context.arc(centerX, centerY, ringRadius, 0, Math.PI * 2);
+      context.strokeStyle = 'rgba(249, 115, 22, 0.1)';
+      context.lineWidth = 1;
+      context.stroke();
+    }
 
-    // Draw each image
-    items.forEach((item, index) => {
-      const img = imagesRef.current.get(item.id);
-      if (!img) return;
+    currentItems.forEach((item, index) => {
+      const image = imagesRef.current.get(item.id);
+      if (!image) return;
 
-      const pos = positions[index];
-      const orbitAngle = orbitAngles[index];
+      const position = currentScrollPositions[index];
+      if (currentMotion && !position) return;
 
-      // Position on ring (with orbit animation)
-      const x = centerX + ringRadius * Math.cos(orbitAngle);
-      const y = centerY + ringRadius * Math.sin(orbitAngle);
+      const angle = currentMotion && position
+        ? position.angle + currentMotion.rotationRadians
+        : (currentOrbitAngles[index] ?? 0);
+      const orbitRadius = currentMotion && position ? position.radius * minDimension : ringRadius;
+      const x = centerX + orbitRadius * Math.cos(angle);
+      const y = centerY + orbitRadius * Math.sin(angle);
+      const imageSize = minDimension * 0.14 * (currentMotion?.portraitScale ?? 1);
+      const halfSize = imageSize / 2;
 
-      // Counter-rotate to keep upright
-      const counterRotation = -orbitAngle;
-
-      // Image size (responsive)
-      const imgSize = Math.min(cssWidth, cssHeight) * 0.12;
-      const halfSize = imgSize / 2;
-
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(counterRotation);
-
-      // Circular clip
-      ctx.beginPath();
-      ctx.arc(0, 0, halfSize, 0, Math.PI * 2);
-      ctx.clip();
-
-      // Draw image
-      ctx.drawImage(img, -halfSize, -halfSize, imgSize, imgSize);
-
-      // Subtle border
-      ctx.strokeStyle = 'rgba(249, 115, 22, 0.3)';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-
-      ctx.restore();
+      context.save();
+      context.translate(x, y);
+      if (!currentMotion) context.rotate(-angle);
+      context.beginPath();
+      context.arc(0, 0, halfSize, 0, Math.PI * 2);
+      context.clip();
+      context.drawImage(image, -halfSize, -halfSize, imageSize, imageSize);
+      context.strokeStyle = 'rgba(249, 115, 22, 0.3)';
+      context.lineWidth = 2;
+      context.stroke();
+      context.restore();
     });
-  }, [items, positions, orbitAngles, radiusFraction, imagesLoaded]);
+  }, []);
 
-  // Handle resize
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
+    draw();
+  }, [draw, entryProgress, imagesLoaded, items, progress, radiusFraction]);
 
+  useEffect(() => {
+    if (progress !== undefined || reducedMotion) return;
+
+    const animate = () => {
+      draw();
+      animationRef.current = requestAnimationFrame(animate);
+    };
+    animationRef.current = requestAnimationFrame(animate);
+
+    return () => {
+      if (animationRef.current !== null) cancelAnimationFrame(animationRef.current);
+      animationRef.current = null;
+    };
+  }, [draw, progress, reducedMotion]);
+
+  useEffect(() => {
     const handleResize = () => draw();
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);

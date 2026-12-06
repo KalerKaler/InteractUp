@@ -22,6 +22,157 @@
   }
 }
 
+.photo-ring-wrapper--scroll-driven {
+  min-width: 0;
+}
+
+.photo-ring-description {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.impact-section-header {
+  margin-bottom: 0;
+}
+
+.impact-scroll-track {
+  position: relative;
+  height: 200vh;
+  height: 200svh;
+}
+
+.impact-scroll-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+.impact-scroll-track--pinned .impact-scroll-stage {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 10;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+}
+
+.impact-scroll-track--complete .impact-scroll-stage {
+  position: absolute;
+  top: calc(100% - 100svh);
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+}
+
+.impact-scroll-stage > .container-standard {
+  width: 100%;
+}
+
+.impact-scroll-stage .impact-scroll-grid {
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: center;
+  align-content: center;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+.impact-scroll-grid > .impact-metrics {
+  grid-column: 1 / span 5;
+}
+
+.impact-scroll-grid > .impact-wheel-column {
+  grid-column: 6 / span 7;
+}
+
+.impact-metrics-grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.impact-metrics-grid h3 {
+  font-size: var(--text-body-lg);
+  margin-bottom: var(--space-xs);
+}
+
+.impact-metrics-grid p {
+  color: var(--color-muted);
+}
+
+.impact-wheel-column {
+  min-width: 0;
+}
+
+.impact-scroll-track--reduced {
+  height: auto;
+}
+
+.impact-scroll-track--reduced .impact-scroll-stage {
+  position: relative;
+  height: auto;
+  min-height: 0;
+  padding-block: var(--space-xl);
+}
+
+.impact-scroll-track--reduced .impact-scroll-grid {
+  min-height: 0;
+}
+
+@media (max-width: 767px) {
+  .impact-scroll-stage .impact-scroll-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-md);
+    padding-block: var(--space-md);
+  }
+
+  .impact-scroll-stage .impact-scroll-grid > .impact-metrics,
+  .impact-scroll-stage .impact-scroll-grid > .impact-wheel-column {
+    grid-column: 1 / -1;
+  }
+
+  .impact-metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-sm) var(--space-md);
+  }
+
+  .impact-metrics-grid h3 {
+    font-size: var(--text-body);
+    margin-bottom: var(--space-xs);
+  }
+
+  .impact-metrics-grid p {
+    font-size: var(--text-caption);
+  }
+
+  .impact-scroll-track--pinned .impact-scroll-grid,
+  .impact-scroll-track--complete .impact-scroll-grid {
+    min-height: 100vh;
+    min-height: 100svh;
+  }
+
+  .impact-scroll-track--reduced .impact-scroll-grid {
+    min-height: 0;
+  }
+
+  .photo-ring-wrapper--scroll-driven {
+    max-width: min(100%, 360px);
+    margin: 0 auto;
+    aspect-ratio: 1.2;
+  }
+}
+
 /* Scroll Data Ring */
 .scroll-data-ring {
   width: 100%;

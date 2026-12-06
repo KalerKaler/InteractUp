@@ -30,39 +30,26 @@ export function ScrollDataRingSVG({ modules, size, strokeWidth, gap, isVisible, 
     });
   }, [modules, center, strokeWidth, gap]);
 
-  // Calculate per-ring progress with staggered delays
-  // animationProgress goes from 0 to 1 over 2.5s
-  // Each ring starts after a delay, grows (scale 0->1) and rotates
+  // Draw each ring in place so its colored progress always aligns with its outline.
+  // The delayed stroke reveal is paired with a rotation around the shared SVG center.
   const getRingTransform = (ringIndex: number) => {
     if (reducedMotion || !isVisible) {
-      return { scale: 1, rotate: 0, strokeDashoffset: 0 };
+      return { rotate: 0, strokeDashoffset: 0 };
     }
 
-    const delayPerRing = 0.15; // 15% of total progress per ring delay (375ms at 2.5s)
+    const delayPerRing = 0.15;
     const ringStart = ringIndex * delayPerRing;
-    const ringDuration = 0.6; // Each ring takes 60% of progress to complete (1.5s at 2.5s)
+    const ringDuration = 0.6;
     const ringEnd = ringStart + ringDuration;
 
     const ringProgress = Math.min(1, Math.max(0, (animationProgress - ringStart) / (ringEnd - ringStart)));
-
-    if (ringProgress <= 0) {
-      return { scale: 0, rotate: 0, strokeDashoffset: rings[ringIndex]?.circumference || 0 };
-    }
-
-    // Grow: scale from 0 to 1 with ease-out expo
-    const scaleProgress = ringProgress < 0.7 ? ringProgress / 0.7 : 1;
-    const scale = scaleProgress === 1 ? 1 : 1 - Math.pow(2, -10 * scaleProgress);
-
-    // Rotate: continuous rotation during animation, 2 full rotations (720deg)
-    const rotate = ringProgress * 720; // degrees
-
-    // Stroke draw: starts after scale reaches ~0.5, completes by end
+    const rotate = ringProgress * 720;
     const strokeStart = 0.4;
     const strokeProgress = ringProgress <= strokeStart ? 0 : Math.min(1, (ringProgress - strokeStart) / (1 - strokeStart));
     const circumference = rings[ringIndex]?.circumference || 0;
     const strokeDashoffset = circumference * (1 - strokeProgress);
 
-    return { scale, rotate, strokeDashoffset };
+    return { rotate, strokeDashoffset };
   };
 
   return (
@@ -85,16 +72,15 @@ export function ScrollDataRingSVG({ modules, size, strokeWidth, gap, isVisible, 
         />
       ))}
 
-      {/* Progress rings with grow + rotate animation */}
+      {/* Progress rings draw in place and rotate around their shared center */}
       {rings.map((ring) => {
-        const { scale, rotate, strokeDashoffset } = getRingTransform(ring.index);
+        const { rotate, strokeDashoffset } = getRingTransform(ring.index);
 
         return (
           <g
             key={ring.id}
             className="ring-progress-group"
-            transform={`translate(${center}, ${center}) scale(${scale}) rotate(${rotate}) translate(${-center}, ${-center})`}
-            style={{ transformOrigin: `${center}px ${center}px` }}
+            transform={`rotate(${rotate} ${center} ${center})`}
           >
             <circle
               cx={center}

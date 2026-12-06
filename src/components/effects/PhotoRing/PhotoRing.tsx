@@ -1,4 +1,4 @@
-import { useRef, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { PhotoRingCanvas } from './PhotoRingCanvas';
 import { useIntersectionObserver } from '@/hooks/useIntersectionObserver';
 import type { ImpactStory } from '@/data/impactStories';
@@ -8,11 +8,20 @@ interface PhotoRingProps {
   radius?: number;
   orbitDuration?: number;
   entryDuration?: number;
+  progress?: number;
   className?: string;
   ariaLabel?: string;
 }
 
-export function PhotoRing({
+export function PhotoRing(props: PhotoRingProps) {
+  if (props.progress !== undefined) {
+    return <ScrollDrivenPhotoRing {...props} progress={props.progress} />;
+  }
+
+  return <AnimatedPhotoRing {...props} />;
+}
+
+function AnimatedPhotoRing({
   items,
   radius = 0.35,
   orbitDuration = 30000,
@@ -20,11 +29,9 @@ export function PhotoRing({
   className = '',
   ariaLabel = 'Student impact stories orbiting in a ring',
 }: PhotoRingProps) {
-  const wrapperRef = useRef<HTMLDivElement>(null);
   const [isVisible, setIsVisible] = useState(false);
   const [entryProgress, setEntryProgress] = useState(0);
 
-  // Intersection observer to trigger animation when visible
   const [elementRefCallback, intersecting] = useIntersectionObserver({
     rootMargin: '0px 0px -20% 0px',
     threshold: 0.1,
@@ -32,12 +39,9 @@ export function PhotoRing({
   });
 
   useEffect(() => {
-    if (intersecting && !isVisible) {
-      setIsVisible(true);
-    }
+    if (intersecting && !isVisible) setIsVisible(true);
   }, [intersecting, isVisible]);
 
-  // Animate entry progress when visible
   useEffect(() => {
     if (!isVisible) {
       setEntryProgress(0);
@@ -45,28 +49,23 @@ export function PhotoRing({
     }
 
     const start = Date.now();
+    let frameId: number | null = null;
     const animate = () => {
       const elapsed = Date.now() - start;
-      const progress = Math.min(1, elapsed / entryDuration);
-      setEntryProgress(progress);
-      if (progress < 1) {
-        requestAnimationFrame(animate);
-      }
+      const nextProgress = Math.min(1, elapsed / entryDuration);
+      setEntryProgress(nextProgress);
+      if (nextProgress < 1) frameId = requestAnimationFrame(animate);
     };
-    animate();
-  }, [isVisible, entryDuration]);
 
-  // Combine wrapperRef and elementRef into a single ref callback
-  const combinedRef = (el: HTMLDivElement | null) => {
-    wrapperRef.current = el;
-    if (el) {
-      elementRefCallback(el);
-    }
-  };
+    frameId = requestAnimationFrame(animate);
+    return () => {
+      if (frameId !== null) cancelAnimationFrame(frameId);
+    };
+  }, [isVisible, entryDuration]);
 
   return (
     <div
-      ref={combinedRef}
+      ref={elementRefCallback}
       className={`photo-ring-wrapper ${className}`}
       role="region"
       aria-label={ariaLabel}
@@ -80,10 +79,34 @@ export function PhotoRing({
         entryProgress={entryProgress}
         ariaLabel={ariaLabel}
       />
-      {/* Accessibility description */}
-      <div style={{ position: 'absolute', left: '-9999px' }} aria-live="polite">
-        {items.length} photos orbiting in a ring. {items.slice(0, 3).map((item) => `${item.name}, ${item.role}`).join('; ')}{items.length > 3 ? ' and more' : ''}.
-      </div>
+      <PhotoRingDescription items={items} />
+    </div>
+  );
+}
+
+function ScrollDrivenPhotoRing({
+  items,
+  radius = 0.35,
+  progress,
+  className = '',
+  ariaLabel = 'Student impact stories orbiting in a ring',
+}: PhotoRingProps & { progress: number }) {
+  return (
+    <div
+      className={`photo-ring-wrapper photo-ring-wrapper--scroll-driven ${className}`}
+      role="region"
+      aria-label={ariaLabel}
+    >
+      <PhotoRingCanvas items={items} radius={radius} progress={progress} ariaLabel={ariaLabel} />
+      <PhotoRingDescription items={items} />
+    </div>
+  );
+}
+
+function PhotoRingDescription({ items }: { items: ImpactStory[] }) {
+  return (
+    <div className="photo-ring-description" aria-live="polite">
+      {items.length} photos orbiting in a ring. {items.slice(0, 3).map((item) => `${item.name}, ${item.role}`).join('; ')}{items.length > 3 ? ' and more' : ''}.
     </div>
   );
 }
