@@ -1,11 +1,11 @@
 import { lazy, Suspense } from 'react';
-import { Routes, Route, Outlet } from 'react-router-dom';
+import { Route, Routes, useLocation } from 'react-router-dom';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { CustomScrollbar } from '@/components/layout/CustomScrollbar';
 import { ScrollProgressProvider } from '@/components/ui/ScrollProgressProvider';
+import LandingPage from '@/app/routes/index';
 
-// Lazy-loaded feature pages
 const SpeakBoothPage = lazy(() => import('@/app/routes/speak-booth'));
 const StreakArenaPage = lazy(() => import('@/app/routes/streak-arena'));
 const GrowGardenPage = lazy(() => import('@/app/routes/grow-garden'));
@@ -13,29 +13,15 @@ const LaunchPadPage = lazy(() => import('@/app/routes/launch-pad'));
 const CommunityCenterPage = lazy(() => import('@/app/routes/community-center'));
 const ApplicationPage = lazy(() => import('@/app/routes/application'));
 
-// Main landing page (eager loaded)
-import LandingPage from '@/app/routes/index';
-
 function LoadingFallback() {
-  return (
-    <div style={{
-      minHeight: '100vh',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      background: 'var(--color-editorial-bg)',
-      color: 'var(--color-editorial-muted)',
-      fontFamily: 'var(--font-body)'
-    }}>
-      Loading…
-    </div>
-  );
+  return <div className="route-loading">Loading…</div>;
 }
 
 export default function App() {
+  const isHome = useLocation().pathname === '/';
   return (
     <ScrollProgressProvider>
-      <Header />
+      {!isHome && <Header />}
       <main style={{ position: 'relative', zIndex: 1 }}>
         <Suspense fallback={<LoadingFallback />}>
           <Routes>
@@ -49,8 +35,8 @@ export default function App() {
           </Routes>
         </Suspense>
       </main>
-      <CustomScrollbar />
-      <Footer />
+      {!isHome && <CustomScrollbar />}
+      {!isHome && <Footer />}
     </ScrollProgressProvider>
   );
 }
